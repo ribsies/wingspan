@@ -1,0 +1,14 @@
+/out/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Never commit secrets
+.env*
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+*.jks
+password.txt

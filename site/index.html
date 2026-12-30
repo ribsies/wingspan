@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wingspan scorecard</title>
+<meta name="description" content="A score sheet for the board game Wingspan played with the Oceania nectar rules. Add one to five players and pick each one's color, tap a cell and type or add up points on a keypad; open the round goal or nectar section and tap each player's place for every round goal and nectar habitat and tied points are split automatically, and totals, winner and past games are kept. A slim pine green banner tops a white sheet on neutral grey, with an original bird for each player whose wings grow with the score. Also known as a scorer, score calculator, score pad or tally.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#22493f" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#14302a" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wingspan">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;
+--pine:light-dark(#22493f,#14302a);--pine2:light-dark(#2f5d50,#1c3f37);--pine3:light-dark(#3f7363,#27524a);
+--bg:light-dark(#e3e4e6,#161718);--sheet:light-dark(#fff,#222425);--ink:light-dark(#26292b,#eeeff0);--soft:light-dark(#62676b,#b0b4b7);--line:light-dark(#e4e5e7,#36393b);
+--cell:light-dark(#f0f1f2,#303335);--tok:light-dark(#fff,#1a1c1d);
+--goal:light-dark(#dfebf0,#1a333c);--nect:light-dark(#f6e2e6,#3a232c);--forest:light-dark(#e2eddf,#1d3527);--grass:light-dark(#f5eed5,#39321b);--water:light-dark(#dcebf0,#1a343d);
+--go:#c9e4cf;--goink:#17382f;--focus:light-dark(#2f6690,#8fc7e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;overflow-x:clip}
+body.typing{padding-bottom:320px}
+button,input{font:inherit;color:inherit;font-variant-numeric:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400}
+h1,h2{line-height:1.05;margin:0}
+svg{display:block}
+
+header{position:relative;background:var(--pine);color:#fff}
+.scene{position:relative;height:86px;overflow:hidden}
+.land{position:absolute;inset:auto 0 0;width:100%;height:100%}
+.title{position:absolute;z-index:2;left:max(16px,calc(50% - 560px));top:50%;transform:translateY(-50%)}
+h1{font-size:clamp(21px,6.1vw,38px);white-space:nowrap}
+#save{display:block;min-height:19px;margin-top:4px;font-size:14px;line-height:19px;color:#cfe2d8}
+.hero{position:absolute;right:12px;top:20px;width:clamp(84px,25vw,124px);transform:rotate(-7deg);--a:#2f6690;--a2:#173a57;--b:#5b9bbd;--c:#b9dbe4;--e:#e39a8b;--f:#fdf3e3;--g:#f0c674}
+.bird{overflow:visible;width:100%;height:auto}
+.bar{padding:0 max(16px,calc(50% - 560px)) 12px;display:flex;gap:6px}
+.btn{min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:#ffffff1f;color:#fff;font-weight:600;font-size:15px}
+.bar .btn{flex:1 1 auto;padding-inline:8px;font-size:14px}
+.btn.go{background:var(--go);color:var(--goink)}
+.btn:disabled{opacity:.45;cursor:default}
+@media(min-width:760px){.scene{height:112px}.hero{right:auto;left:43%;top:12px;width:190px}
+.bar{position:absolute;z-index:2;right:max(16px,calc(50% - 560px));top:50%;transform:translateY(-50%);padding:0}.bar .btn{flex:none;padding-inline:14px;font-size:15px}}
+@media(min-width:760px) and (max-width:900px){.hero{display:none}}
+
+main{max-width:1152px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
+.sheet{background:var(--sheet);container-type:inline-size}
+.cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.names{position:sticky;top:0;z-index:3;background:var(--sheet);padding:8px 12px;border-bottom:1px solid var(--line)}
+.names button{border:0;border-radius:12px;background:color-mix(in srgb,var(--me) 20%,var(--sheet));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ring) 55%,transparent);font-weight:600;font-size:14px;line-height:1.15;padding:6px 3px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names .bird{width:min(54px,90%);margin:0 auto 2px}
+.names small{display:block;font-size:21px;font-weight:700;margin-top:1px}
+.row{padding:11px 12px;border-bottom:1px solid var(--line)}
+.lab{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:17px;font-weight:600;line-height:1.2;margin-bottom:7px}
+.lab>svg{width:28px;height:28px;flex:none}
+.lab small{font:500 14px/1.3 Figtree,system-ui,sans-serif;color:var(--soft)}
+.cell{min-height:46px;border:2px solid transparent;border-radius:12px;background:var(--cell);font-size:20px;font-weight:600;padding:2px}
+.cell.on{border-color:var(--focus);background:var(--sheet)}
+.cell:disabled{opacity:.35;cursor:default}
+.sum{text-align:center;font-weight:700;font-size:22px;align-self:center}
+.goals{background:var(--goal)}.nectar{background:var(--nect)}
+.goals .row,.nectar .row,.hint{border-bottom:1px solid light-dark(#26292b17,#ffffff14)}
+.goals small,.nectar small{color:inherit}
+#f-goals,#f-nectar{background:var(--sheet)}
+#f-goals .place,#f-nectar .place{background:var(--cell)}
+.hab .lab>svg{border-radius:9px;padding:4px}
+.xf .lab>svg{background:var(--forest)}.xg .lab>svg{background:var(--grass)}.xw .lab>svg{background:var(--water)}
+.place{min-height:44px;border:0;border-radius:12px;color:var(--soft);font-size:15px;font-weight:600;padding:2px;transition:background .15s}
+#sheet .place[aria-pressed=true]{background:var(--me);color:var(--on);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--ring)}
+.place.skip{opacity:.38}
+.pts{min-height:22px;text-align:center;font-weight:700;font-size:16px}
+.hint{font-size:14px;margin:0;padding:10px 12px;color:var(--soft)}
+.foldrow{cursor:pointer}
+.fold{width:100%;border:0;background:none;padding:0;text-align:start;min-height:44px;margin-bottom:2px;flex-wrap:nowrap}
+.fold .chev{width:32px;height:32px;padding:6px;margin-left:auto;border-radius:10px;background:var(--tok);color:var(--ink);transition:transform .2s}
+.fold[aria-expanded=true] .chev{transform:rotate(180deg)}
+.total{border:0;padding-block:14px;background:var(--pine);color:#fff}.total .sum{font-size:30px}.total .lab{font-size:19px}
+@container(min-width:640px){
+.row{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:center;padding:12px 18px}
+.names{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;padding:10px 18px}.names .cells{grid-column:2}
+.lab{margin:0}.lab small{flex-basis:100%;padding-left:38px}.sub .lab small{padding:0}
+.hint{padding-inline:18px}}
+
+.side{padding:26px 16px 40px}
+.side h2{font-size:28px;margin-bottom:6px}
+#result{font-size:17px;font-weight:500;margin:0 0 8px}
+.stand{list-style:none;margin:0 0 18px;padding:0}
+.stand li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:9px 0;border-bottom:1px solid light-dark(#26292b26,#ffffff1f)}
+.stand span{font-size:18px;font-weight:600}.stand span small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+.stand b{font-size:30px;line-height:1;font-weight:700}
+.wing{grid-row:1;grid-column:1;justify-self:end;transition:width .35s}
+.stand li{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) auto}.wing{justify-self:center}
+.side .btn{background:var(--pine)}
+.side details{margin-top:14px}.side summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
+.side details p{margin:0 0 10px;font-size:15px}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 330px;gap:28px;padding:20px 16px 48px}.sheet{border-radius:18px;overflow:clip}.side{padding:4px 0;position:sticky;top:16px;align-self:start}}
+
+#pad{position:fixed;z-index:9;inset:auto 0 0;background:var(--pine);color:#fff;border-radius:18px 18px 0 0;padding:10px max(12px,calc(50% - 260px)) 12px;box-shadow:0 -6px 24px #0006}
+#pad[hidden]{display:none}
+#what{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px;margin-bottom:8px;font-weight:500}
+#bHide{flex:none;min-height:44px;padding:6px 16px;border:2px solid #ffffff8c;border-radius:12px;background:none;color:#fff;font-weight:600}
+#expr{margin-left:auto;font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;direction:rtl;unicode-bidi:plaintext;text-align:right}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.35fr);gap:6px}
+.keys button{min-height:52px;border:0;border-radius:12px;background:#ffffff1f;color:#fff;font-size:22px;font-weight:600;line-height:1.05}
+.keys .t{font-size:16px}.keys .go{background:var(--go);color:var(--goink)}
+
+dialog{border:0;border-radius:22px;background:var(--sheet);color:var(--ink);width:min(460px,calc(100% - 24px));padding:18px;max-height:88%}
+dialog::backdrop{background:#111314aa}
+dialog h2{font-size:28px;margin-bottom:14px}
+dialog .btn{background:var(--cell);color:var(--ink)}dialog .btn.go{background:var(--go);color:var(--goink)}
+.note{margin:-6px 0 12px;font-size:14px;color:var(--soft)}
+.p{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.sw{flex:1 0 100%;display:flex;gap:0;margin-left:-6px}
+.sw button{width:40px;height:40px;padding:6px;border:0;border-radius:50%;background:none;color:var(--on)}
+.sw svg{width:28px;height:28px;padding:6px;border-radius:50%;background:var(--me);box-shadow:inset 0 0 0 1.5px var(--ring)}.sw path{visibility:hidden}
+.sw [aria-pressed=true] svg{box-shadow:inset 0 0 0 1.5px var(--ring),0 0 0 2px var(--sheet),0 0 0 4px var(--ink)}.sw [aria-pressed=true] path{visibility:visible}
+.p>.bird{width:46px;flex:none}
+.p input{flex:1;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--cell);padding:6px 12px;font-size:17px}
+.end{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:14px}
+.past{border-bottom:1px solid var(--line);padding:10px 0}.past p{margin:0 0 6px}
+.past .btn{margin-right:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* iPhone notch and home bar: every inset is 0 on other screens, which leaves the layout above as it is */
+:root{--it:env(safe-area-inset-top,0px);--ir:env(safe-area-inset-right,0px);--ib:env(safe-area-inset-bottom,0px);--il:env(safe-area-inset-left,0px)}
+html{scroll-padding-top:calc(90px + var(--it))}
+/* keeps the clock and battery readable while the sheet scrolls under them */
+body::before{content:"";position:fixed;z-index:8;inset:0 0 auto;height:var(--it);background:var(--pine)}
+body.typing{padding-bottom:calc(320px + var(--ib))}
+header{padding-top:var(--it)}
+.title{left:max(16px,var(--il),calc(50% - 560px))}
+.hero{right:max(12px,var(--ir))}
+.bar{padding-left:max(16px,var(--il),calc(50% - 560px));padding-right:max(16px,var(--ir),calc(50% - 560px))}
+@media(min-width:760px){.hero{right:auto}.bar{padding:0;right:max(16px,var(--ir),calc(50% - 560px));top:calc(50% + var(--it)/2)}}
+@media(min-width:760px) and (max-width:960px){h1{font-size:calc(38px - (var(--il) + var(--ir))*.08)}}
+main{padding-left:var(--il);padding-right:var(--ir)}
+.names{top:var(--it)}
+.side{padding-bottom:calc(40px + var(--ib))}
+@media(min-width:1000px){main{padding:20px max(16px,var(--ir)) calc(48px + var(--ib)) max(16px,var(--il))}.side{padding-bottom:0;top:calc(16px + var(--it))}}
+#pad{padding-left:max(12px,var(--il),calc(50% - 260px));padding-right:max(12px,var(--ir),calc(50% - 260px));padding-bottom:max(12px,var(--ib))}
+dialog{max-height:calc(100% - 2*max(6%,var(--it) + 8px,var(--ib) + 8px));max-width:calc(100% - 2*max(12px,var(--il),var(--ir)))}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bird" viewBox="-300 -125 600 270"></symbol></svg>
+<header>
+<div class="scene">
+<svg class="land" viewBox="0 0 1200 112" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<path fill="var(--pine2)" d="M0 84c120-30 230-34 350-16s210 10 330-14 220-26 320-8 130 14 200-4v70H0z"/>
+<path fill="var(--pine3)" d="M0 104c160-20 320-18 480-8s300-2 420-14 200-10 300 2v28H0z" opacity=".7"/></svg>
+<div class="title"><h1>Wingspan scorecard</h1><span id="save" role="status"></span></div>
+<div class="hero" id="hero"></div>
+</div>
+<div class="bar"><button class="btn go" id="bPlayers">Players</button><button class="btn" id="bUndo" disabled>Undo</button><button class="btn" id="bNew">New game</button><button class="btn" id="bPast">Past games</button></div>
+</header>
+<main>
+<section class="sheet" id="sheet" aria-label="Score sheet"></section>
+<section class="side"><h2>Standings</h2><p id="result" aria-live="polite"></p><ol class="stand" id="stand"></ol>
+<p><button class="btn" id="bCopy">Copy result</button></p>
+<details><summary>How the automatic points work</summary>
+<p>Round goals: first, second and third place earn 4, 1, 0 in round 1, then 5, 2, 1, then 6, 3, 2, then 7, 4, 3. Fourth place earns 0.</p>
+<p>Nectar: in each habitat the most spent nectar earns 5 and the second most earns 2.</p>
+<p>Ties: the tied players add up the places they cover, split the points evenly and round down. Two players tied for first cover first and second, so the next player is third.</p>
+<p>A player with none of the goal item, or no nectar in a habitat, earns nothing there, so leave them unpicked.</p>
+<p>If the top total is tied, the player with the most unused food wins.</p>
+<p>This is an unofficial score sheet for games played with nectar.</p></details></section>
+</main>
+<div id="pad" role="group" aria-label="Number pad" hidden><div id="what"><span id="who"></span><span id="expr" aria-live="polite"></span><button id="bHide">Close</button></div>
+<div class="keys" id="keys"></div></div>
+<dialog id="dPlayers" aria-labelledby="hp"><h2 id="hp">Players</h2><p class="note">Pick a color that another player has and the two of you swap.</p><div id="plist"></div><datalist id="known"></datalist><div class="end"><button class="btn" id="bAdd">Add player</button><button class="btn go" data-close autofocus>Done</button></div></dialog>
+<dialog id="dPast" aria-labelledby="hh"><h2 id="hh">Past games</h2><div id="hist"></div><div class="end"><span></span><button class="btn go" data-close>Close</button></div></dialog>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const COL=['#c8362f','#2468b0','#f2c230','#7a4aa6','#2e8449','light-dark(#2a2c2f,#060607)','#fff'],CNAME=['Red','Blue','Yellow','Purple','Green','Black','White'],MAX=5;
+const me=i=>`--me:${COL[i]};--on:${i===2?'#2b2405':i===6?'#26292b':'#fff'};--ring:${i===6?'light-dark(#6d7378,transparent)':i===5?'light-dark(transparent,#ffffff80)':'transparent'}`;
+// one bird, recoloured for each player: a/a2 flight feathers and tips, b inner wing, c coverts, e body, f throat, g beak
+const PAL=[['#c8362f','#7a1b18','#e4736a','#f8cfc6','#a52a25','#fdf1e6'],['#2468b0','#123a66','#64a0d8','#c5dff4','#1c5490','#fdf3e3'],['#e8b41e','#8f6606','#f6d25c','#fdf0bd','#cf980f','#fffaea'],['#7a4aa6','#432561','#ab84cf','#e4d4f2','#633a89','#fbeef2'],['#2e8449','#14492a','#6cb983','#cdeacf','#226a39','#fbf6dd'],['light-dark(#2f3236,#565b61)','light-dark(#0f1012,#24272a)','light-dark(#6a7077,#8b9198)','#ccd0d4','light-dark(#232528,#454a4f)','#f4f4f2'],['light-dark(#fff,#f7f8f9)','light-dark(#5f676e,#8d949a)','light-dark(#aeb6bd,#d3d8dc)','#ffffff','light-dark(#d5dadf,#e6e9eb)','#ffffff']];
+const tint=i=>['a','a2','b','c','e','f'].map((k,j)=>`--${k}:${PAL[i][j]}`).join(';')+';--g:#f0a020';
+const bird=st=>`<svg class="bird" viewBox="0 0 600 270" aria-hidden="true"${st?` style="${st}"`:''}><use href="#bird"/></svg>`;
+const PTS=[[4,1,0],[5,2,1],[6,3,2],[7,4,3]];
+const sv=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const IC={
+birds:bird(tint(1)),
+bonus:sv('<rect x="4" y="2" width="16" height="20" rx="2.500" fill="#75538f"/><path fill="#fff" d="M12 6l1.800 3.700 4 .6-2.900 2.800.7 4-3.600-1.900-3.600 1.900.7-4-2.900-2.800 4-.6z"/>'),
+goals:sv('<path fill="#285577" d="M5 2h2v20H5z"/><path fill="#5b9bbd" d="M7 3c5-2 7 3 13 1v9c-6 2-8-3-13-1z"/>'),
+eggs:sv('<path fill="#8fbfb4" d="M12 2c4 0 7 7 7 12a7 7 0 01-14 0C5 9 8 2 12 2z"/><g fill="#4d7f75"><circle cx="10" cy="9" r="1.200"/><circle cx="14" cy="13" r="1.400"/><circle cx="9" cy="16" r="1"/></g>'),
+food:sv('<path d="M12 9c0-4 2-6 5-7" stroke="#4e7a34" stroke-width="2" fill="none"/><g fill="#b04a45"><circle cx="8" cy="12" r="4.500"/><circle cx="16" cy="12" r="4.500"/><circle cx="12" cy="18" r="4.500"/></g>'),
+tucked:sv('<rect x="3" y="7" width="13" height="15" rx="2" fill="#9a7a45"/><rect x="8" y="2" width="13" height="15" rx="2" fill="#d9b978"/><path d="M11 7h7M11 11h7" stroke="#80602c" stroke-width="1.800"/>'),
+nectar:sv('<g fill="#c9607a"><circle cx="12" cy="6" r="4"/><circle cx="18" cy="10.500" r="4"/><circle cx="15.700" cy="17.500" r="4"/><circle cx="8.300" cy="17.500" r="4"/><circle cx="6" cy="10.500" r="4"/></g><circle cx="12" cy="12.500" r="3.500" fill="#f3c13a"/>'),
+xf:sv('<path fill="#2c7347" d="M12 1l7 10h-3l4 7H4l4-7H5z"/><path fill="#80602c" d="M10.500 18h3v5h-3z"/>'),
+xg:sv('<path d="M12 22C12 14 11 9 9 3M12 22c0-7 2-11 5-15M12 22c-1-5-4-8-8-10M12 22c1-4 4-6 8-7" stroke="#c08a1c" stroke-width="2.200" fill="none" stroke-linecap="round"/>'),
+xw:sv('<path d="M2 8c3-3 5-3 7 0s5 3 7 0 4-3 6-1M2 14c3-3 5-3 7 0s5 3 7 0 4-3 6-1M2 20c3-3 5-3 7 0s5 3 7 0 4-3 6-1" stroke="#2f7f9c" stroke-width="2.400" fill="none" stroke-linecap="round"/>'),
+left:sv('<path fill="#9a7a45" d="M3 11h18c0 6-4 10-9 10S3 17 3 11z"/><g fill="#b04a45"><circle cx="8" cy="8" r="3"/><circle cx="15" cy="7" r="3.500"/></g>')};
+const PLAIN={birds:['Birds','points printed on your birds'],bonus:['Bonus cards',''],eggs:['Eggs','1 point each'],food:['Food on cards','1 point each'],tucked:['Tucked cards','1 point each']};
+const HAB={xf:'Forest',xg:'Grassland',xw:'Wetland'},NPTS=[5,2];
+const KEYS=[...Object.keys(PLAIN),...Object.keys(HAB),'left','p0','p1','p2','p3'];
+
+/* ---------- scoring ---------- */
+const val=s=>String(s||'').split('+').reduce((a,x)=>a+(+x||0),0);
+// place[i] is 1 to 4, or 0 for unpicked. Tied players pool the places they cover, which pushes later places down.
+function award(place,pts){return place.map(p=>{if(!p)return 0;
+  const tied=place.filter(x=>x===p).length,from=Math.max(p-1,place.filter(x=>x&&x<p).length);let pool=0;
+  for(let k=from;k<from+tied;k++)pool+=pts[k]||0;return Math.floor(pool/tied)})}
+function calc(g){const c=g.cells,n=g.players.length,v=k=>Array.from({length:n},(_,i)=>val(c[k][i]));
+  // games scored on the blue side in the first version keep those points until a place is picked
+  const rounds=PTS.map((pts,r)=>g.mode==='blue'&&c['g'+r]&&!v('p'+r).some(x=>x)&&!g.goals?.[r]?.none?v('g'+r).map(x=>Math.min(5,x)):award(v('p'+r),pts));
+  const nect={};for(const h in HAB)nect[h]=award(v(h),NPTS);
+  const add=a=>Array.from({length:n},(_,i)=>a.reduce((s,x)=>s+x[i],0));
+  const goals=add(rounds),nectar=add(Object.values(nect)),total=add([...Object.keys(PLAIN).map(v),goals,nectar]);
+  const top=Math.max(...total),tied=total.map((t,i)=>i).filter(i=>top>0&&total[i]===top),left=v('left');
+  const best=Math.max(...tied.map(i=>left[i])),win=tied.length>1?tied.filter(i=>left[i]===best):tied;
+  return{rounds,nect,goals,nectar,total,tied,win}}
+
+/* ---------- state ---------- */
+const fresh=names=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:Date.now(),updated:0,
+  players:names.map((name,i)=>({name,color:i})),cells:Object.fromEntries(KEYS.map(k=>[k,names.map(()=>'')]))});
+// first version stored counts: turn them into places
+function upgrade(g){if(!g||!g.cells||!Array.isArray(g.players)||g.cells.xf)return g;const c=g.cells,n=g.players.length;
+  const places=(a,max)=>Array.from({length:n},(_,i)=>{const x=val(a?.[i]),p=1+(a||[]).filter(y=>val(y)>x).length;return x>0&&p<=max?''+p:''});
+  for(let r=0;r<4;r++)c['p'+r]=g.goals?.[r]?.none?Array(n).fill(''):g.mode==='place'?places((c['p'+r]||[]).map(x=>val(x)?''+(100-val(x)):''),4):g.mode==='blue'?Array(n).fill(''):places(c['g'+r],4);
+  for(const [a,b] of[['nf','xf'],['ng','xg'],['nw','xw']])c[b]=places(c[a],2);return g}
+const okGame=g=>g&&typeof g.id==='string'&&Array.isArray(g.players)&&g.players.length>0&&g.players.length<=MAX&&g.cells&&KEYS.every(k=>Array.isArray(g.cells[k]));
+const LS='wingspan-scorecard-v1';
+let games={},cur,undo=[],col=null,act=null,first=false,timers={},edited=false;
+const copy=o=>JSON.parse(JSON.stringify(o));
+const local=()=>{try{localStorage.setItem(LS,JSON.stringify({games,cur:cur.id,draft:cur}))}catch{}};
+function touch(){edited=true;cur.updated=Date.now();games[cur.id]=cur;local();push(cur)}
+function mark(){undo.push(copy(cur));if(undo.length>60)undo.shift();$('bUndo').disabled=false}
+const say=t=>$('save').textContent=t;
+// one write at a time per game, always the newest copy
+const busy={};
+function push(g){if(!col)return;clearTimeout(timers[g.id]);say('Saving');
+  timers[g.id]=setTimeout(async()=>{if(busy[g.id])return push(g);busy[g.id]=true;
+    const now=games[g.id],stamp=now.updated;
+    try{await col.doc(g.id).set(copy(now));say(games[g.id].updated===stamp?'Saved':'Saving')}catch{say('Saved on this device')}
+    busy[g.id]=false;},700)}
+async function connect(){
+  try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=user&&await user.id();
+    if(!db||!id)return say('Saved on this device');
+    const c=db.collection('data/users/'+id+'/lists/games');
+    const snap=await Promise.race([c.get(),new Promise((_,no)=>setTimeout(no,10000))]);
+    const seen={};
+    for(const d of snap.docs){const g=upgrade(copy(d.data()));if(!okGame(g)||g.id!==d.id)continue;seen[g.id]=g.updated;
+      if(!games[g.id]||games[g.id].updated<g.updated){games[g.id]=g;if(g.id===cur.id&&!act&&!g.deleted){cur=g;draw()}}}
+    col=c;
+    // a new device picks up the game in progress, unless something was already typed here
+    const last=live()[0];if(!edited&&!cur.updated&&last&&Date.now()-last.updated<432e5){cur=last;draw()}
+    for(const g of Object.values(games))if(g.updated>(seen[g.id]||0))push(g);
+    local();say('Saved')}
+  catch{say('Saved on this device')}}
+const live=()=>Object.values(games).filter(g=>!g.deleted&&g.updated).sort((a,b)=>b.updated-a.updated);
+
+/* ---------- sheet ---------- */
+const cells=k=>`<div class="cells">${cur.players.map((p,i)=>`<button class="cell" id="c-${k}-${i}" data-k="${k}" data-i="${i}"></button>`).join('')}</div>`;
+const ORD=['','1st','2nd','3rd','4th'];
+const picks=(k,max,what)=>`<div class="cells">${ORD.slice(1,max+1).map((o,j)=>cur.players.map((p,i)=>`<button class="place" style="${me(p.color)}" id="${k}-${j+1}-${i}" data-place="${j+1}" data-k="${k}" data-i="${i}" aria-label="${esc(p.name)}, ${what}, ${o}">${o}</button>`).join('')).join('')}${cur.players.map((p,i)=>`<div class="pts" id="w-${k}-${i}"></div>`).join('')}</div>`;
+const sums=id=>`<div class="cells">${cur.players.map((p,i)=>`<div class="sum" id="s-${id}-${i}"></div>`).join('')}</div>`;
+const plain=k=>`<div class="row"><div class="lab">${IC[k]}${PLAIN[k][0]}<small>${PLAIN[k][1]}</small></div>${cells(k)}</div>`;
+// goals and nectar start folded; the fold row always shows each player's total
+let folds={};try{folds=JSON.parse(localStorage.getItem('wingspan-folds'))||{}}catch{}
+const fold=(k,name)=>`<div class="row foldrow" data-row="${k}"><button class="lab fold" id="b-${k}" data-fold="${k}" aria-expanded="${!!folds[k]}" aria-controls="f-${k}">${IC[k]}<span>${name}</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${sums(k)}</div><div id="f-${k}" ${folds[k]?'':'hidden'}>`;
+// how much of the top the player names cover once they stick, notch included
+const stuck=()=>{const n=$('sheet').firstChild;return n.offsetHeight+(parseFloat(getComputedStyle(n).top)||0)};
+function toggle(k){folds[k]=!folds[k];try{localStorage.setItem('wingspan-folds',JSON.stringify(folds))}catch{}
+  const b=$('b-'+k);b.setAttribute('aria-expanded',folds[k]);$('f-'+k).hidden=!folds[k];
+  if(b.getBoundingClientRect().top<stuck())b.parentNode.scrollIntoView({block:'start'})}
+function draw(){
+  $('sheet').style.setProperty('--n',cur.players.length);
+  $('sheet').innerHTML=`<div class="names"><div class="cells">${cur.players.map((p,i)=>`<button data-players style="${me(p.color)}" title="${esc(p.name)}">${bird(tint(p.color))}${esc(p.name)}<small id="t-${i}"></small></button>`).join('')}</div></div>`
+  +plain('birds')+plain('bonus')
+  +`<div class="goals">${fold('goals','Round goals')}<p class="hint">Tap each player's place. If players tie, give them the same place. The next place is skipped and points are split for you.</p>`
+  +PTS.map((p,r)=>`<div class="row sub"><div class="lab">Round ${r+1}<small>${p.join(', ')}, 0 points</small></div>${picks('p'+r,4,'round '+(r+1))}</div>`).join('')+'</div></div>'
+  +plain('eggs')+plain('food')+plain('tucked')
+  +`<div class="nectar">${fold('nectar','Nectar')}<p class="hint">Tap who spent the most nectar in each habitat. 1st earns 5 and 2nd earns 2.</p>`
+  +Object.keys(HAB).map(h=>`<div class="row sub hab ${h}"><div class="lab">${IC[h]}${HAB[h]}</div>${picks(h,2,HAB[h].toLowerCase()+' nectar')}</div>`).join('')+'</div></div>'
+  +`<div class="row" id="tie"><div class="lab">${IC.left}Tie-break<small>unused food tokens</small></div>${cells('left')}</div>`
+  +`<div class="row total"><div class="lab">Total</div>${sums('total')}</div>`;
+  update()}
+function update(){const s=calc(cur),n=cur.players.length;
+  for(const b of $('sheet').querySelectorAll('.cell')){const k=b.dataset.k,i=+b.dataset.i,raw=cur.cells[k][i],shown=raw===''?'–':val(raw);
+    b.textContent=shown;b.disabled=k==='left'&&!s.tied.includes(i);b.classList.toggle('on',!!act&&act.k===k&&act.i===i);
+    b.setAttribute('aria-label',`${cur.players[i].name}, ${PLAIN[k]?PLAIN[k][0]:'Unused food'}: ${raw===''?'empty':shown}`)}
+  for(const b of $('sheet').querySelectorAll('.place')){const at=+b.dataset.place,all=cur.cells[b.dataset.k].map(val),on=all[b.dataset.i]===at;
+    b.setAttribute('aria-pressed',on);b.classList.toggle('skip',!on&&all.some(q=>q&&q<at&&q+all.filter(x=>x===q).length>at))}
+  const got=(k,a)=>a.forEach((x,i)=>$(`w-${k}-${i}`).textContent=x||cur.cells[k][i]?'+'+x:'');
+  s.rounds.forEach((a,r)=>got('p'+r,a));for(const h in HAB)got(h,s.nect[h]);
+  for(let i=0;i<n;i++){$('t-'+i).textContent=s.total[i];for(const k of['goals','nectar','total'])$(`s-${k}-${i}`).textContent=s[k][i]}
+  $('tie').hidden=s.tied.length<2;$('tie').style.display=s.tied.length<2?'none':'';
+  $('result').textContent=resultText(cur,s);
+  const top=Math.max(1,...s.total),order=s.total.map((t,i)=>i).sort((a,b)=>s.total[b]-s.total[a]||s.win.includes(b)-s.win.includes(a));
+  $('stand').innerHTML=order.map(i=>`<li><div class="wing" style="width:${Math.max(26,s.total[i]/top*100)}%">${bird(tint(cur.players[i].color))}</div><span>${esc(cur.players[i].name)}${n>1&&s.win.includes(i)?`<small>${s.win.length>1?'Tied for the lead':'In the lead'}</small>`:''}</span><b>${s.total[i]}</b></li>`).join('')}
+const names=(g,a)=>a.map(i=>g.players[i].name).join(' and ');
+function resultText(g,s){if(!s.tied.length)return 'Tap a cell in the sheet to start scoring.';
+  if(g.players.length<2)return `${g.players[0].name} has ${s.total[0]} points.`;
+  if(s.win.length>1)return `${names(g,s.win)} are tied. Unused food breaks the tie.`;
+  return `${names(g,s.win)} ${s.tied.length>1?'leads on unused food':'leads'} with ${s.total[s.win[0]]}.`}
+/* ---------- number pad ---------- */
+$('keys').innerHTML=[['7'],['8'],['9'],['back','Delete','t'],['4'],['5'],['6'],['+'],['1'],['2'],['3'],['next','Next player','t go'],['clear','Clear','t'],['0'],['done','Done','t'],['down','Next row','t go']].map(([k,t,c])=>`<button data-key="${k}" class="${c||''}">${t||k}</button>`).join('');
+function open(k,i){if(act){if(act.k===k&&act.i===i)return close();close(true)}act={k,i};first=true;$('pad').hidden=false;document.body.classList.add('typing');
+  act.before=copy(cur);const b=$(`c-${k}-${i}`);show();b.focus({preventScroll:true});
+  const q=b.getBoundingClientRect(),low=innerHeight-$('pad').offsetHeight-12,high=stuck()+50;
+  if(q.bottom>low||q.top<high)scrollBy({top:q.top-(high+low-q.height)/2,behavior:'smooth'})}
+function close(keep){if(!act)return;const {k,i,before}=act;
+  cur.cells[k][i]=cur.cells[k][i].replace(/\++$/,'');
+  if(before.cells[k][i]!==cur.cells[k][i]){undo.push(before);$('bUndo').disabled=false;touch()}
+  act=null;if(!keep){document.activeElement?.blur?.();$('pad').hidden=true;document.body.classList.remove('typing')}update()}
+function show(){if(!act)return;const {k,i}=act,raw=cur.cells[k][i];
+  $('who').textContent=`${cur.players[i].name}, ${PLAIN[k]?PLAIN[k][0].toLowerCase():'unused food'}`;
+  $('expr').textContent=raw.includes('+')?raw.replace(/\+/g,' + ')+' = '+val(raw):raw||'0';update()}
+function step(d){const {k,i}=act,all=[...$('sheet').querySelectorAll('.cell')].filter(b=>!b.disabled&&b.offsetParent);
+  const at=all.findIndex(b=>b.dataset.k===k&&+b.dataset.i===i);
+  const to=d==='next'?all[at+1]:all.slice(at+1).find(b=>b.dataset.k!==k&&+b.dataset.i===i);
+  if(to)open(to.dataset.k,+to.dataset.i);else close()}
+function key(x){if(!act)return;const {k,i}=act,a=cur.cells[k];
+  if(x==='done')return close();if(x==='next'||x==='down')return step(x);
+  if(x==='clear')a[i]='';else if(x==='back')a[i]=a[i].slice(0,-1);
+  else if(x==='+'){if(a[i]&&!a[i].endsWith('+')&&a[i].length<90)a[i]+='+'}
+  else{const base=first?'':a[i];if(base.split('+').pop().length<3&&base.length<90)a[i]=(base+x).replace(/(^|\+)0+(?=\d)/,'$1')}
+  first=false;touch();show()}
+$('bHide').onclick=()=>close();
+// a tap anywhere off the pad and the cells puts the pad away
+document.addEventListener('click',e=>{if(act&&e.target.isConnected&&!e.target.closest('#pad,.cell'))close()});
+$('keys').onclick=e=>{const b=e.target.closest('button');if(b)key(b.dataset.key)};
+addEventListener('keydown',e=>{if(!act||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,dialog'))return;
+  const m={Enter:'next',Tab:'next',ArrowRight:'next',ArrowDown:'down',Backspace:'back',Delete:'clear',Escape:'done'}[e.key]||(/^[0-9+]$/.test(e.key)?e.key:0);
+  if(!m||e.shiftKey&&e.key==='Tab'||e.key==='Enter'&&e.target.closest('#pad'))return;e.preventDefault();key(m)});
+
+/* ---------- sheet events ---------- */
+$('sheet').onclick=e=>{const w=e.target.closest('.foldrow');if(w){close();return toggle(w.dataset.row)}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.k&&!d.place)return open(d.k,+d.i);
+  close();
+  if(d.place){mark();const a=cur.cells[d.k];a[d.i]=a[d.i]===d.place?'':d.place;touch();return update()}
+  if('players' in d)people()};
+$('bUndo').onclick=()=>{close();const g=undo.pop();$('bUndo').disabled=!undo.length;if(g){cur=g;touch();draw()}};
+
+/* ---------- players ---------- */
+function people(){plist();$('known').innerHTML=[...new Set(live().flatMap(g=>g.players.map(p=>p.name)))].filter(x=>!/^Player \d$/.test(x)).map(x=>`<option value="${esc(x)}">`).join('');if(!$('dPlayers').open)$('dPlayers').showModal()}
+function plist(){const n=cur.players.length;
+  $('plist').innerHTML=cur.players.map((p,i)=>`<div class="p">${bird(tint(p.color))}<input id="name-${i}" data-i="${i}" list="known" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Player ${i+1} name" value="${esc(p.name)}"><button class="btn" data-del="${i}" aria-label="Remove ${esc(p.name)}" ${n<2?'disabled':''}>Remove</button><div class="sw" role="group" aria-label="${esc(p.name)} color">${COL.map((c,j)=>`<button data-col="${j}" data-i="${i}" id="sw-${i}-${j}" style="${me(j)}" aria-pressed="${p.color===j}" aria-label="${CNAME[j]}" title="${CNAME[j]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}</div></div>`).join('');
+  $('bAdd').disabled=n>=MAX;$('bAdd').textContent=n>=MAX?'5 players is the most':'Add player'}
+$('plist').addEventListener('focusin',e=>{if(e.target.matches('input')){e.target.select();e.target.was=copy(cur)}});
+$('plist').addEventListener('input',e=>{const i=e.target.dataset.i;cur.players[i].name=e.target.value.trim()||'Player '+(+i+1);touch();draw()});
+$('plist').addEventListener('change',e=>{if(e.target.was){undo.push(e.target.was);$('bUndo').disabled=false;e.target.was=copy(cur)}});
+$('plist').onclick=e=>{const w=e.target.closest('[data-col]');
+  // picking a color another player has swaps the two, so no two players match
+  if(w){const c=+w.dataset.col,p=cur.players[w.dataset.i],o=cur.players.find(x=>x.color===c);if(o===p)return;mark();if(o)o.color=p.color;p.color=c;touch();draw();plist();$(w.id).focus();return}
+  const i=e.target.dataset.del;if(i===undefined)return;mark();cur.players.splice(i,1);for(const k in cur.cells)cur.cells[k].splice(i,1);touch();draw();plist()};
+$('bAdd').onclick=()=>{mark();const used=cur.players.map(p=>p.color),n=cur.players.length;let m=n+1;while(cur.players.some(p=>p.name==='Player '+m))m++;
+  cur.players.push({name:'Player '+m,color:COL.findIndex((_,c)=>!used.includes(c))});for(const k in cur.cells)cur.cells[k].push('');touch();draw();plist();$('name-'+n).focus()};
+// the phone keyboard goes away on Enter, or on a tap outside the name; a tap outside the box closes it
+$('plist').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{const q=d.getBoundingClientRect();
+  if(e.target===d&&(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom))d.close();
+  else if(!e.target.closest('input,button'))document.activeElement?.blur?.()});
+$('bPlayers').onclick=()=>{close();people()};
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+
+/* ---------- games ---------- */
+function use(g){cur=g;undo=[];$('bUndo').disabled=true;local();draw()}
+$('bNew').onclick=()=>{close();const g=fresh(cur.players.map(p=>p.name));g.players.forEach((p,i)=>p.color=cur.players[i].color);edited=true;use(g);scrollTo({top:0,behavior:'smooth'});say('New game started')};
+const day=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function past(){const l=live();$('hist').innerHTML=l.length?l.map(g=>{const s=calc(g);return `<div class="past"><p><b>${day(g.created)}</b>${g.id===cur.id?' (open now)':''}<br>${g.players.map((p,i)=>({n:p.name,t:s.total[i],w:s.win.includes(i)})).sort((a,b)=>b.t-a.t||b.w-a.w).map(x=>esc(x.n)+' '+x.t).join(', ')}</p>${g.id===cur.id?'':`<button class="btn" data-open="${esc(g.id)}">Open</button><button class="btn" data-rm="${esc(g.id)}">Delete</button>`}</div>`}).join(''):'<p>No games yet. Each game you score is kept here.</p>'}
+$('bPast').onclick=()=>{close();past();$('dPast').showModal()};
+$('hist').onclick=e=>{const d=e.target.dataset;
+  if(d.open){edited=true;use(games[d.open]);say(col?'Saved':'Saved on this device');$('dPast').close()}
+  if(d.rm){if(!d.sure){d.sure=1;e.target.textContent='Really delete?';return}const g=games[d.rm];g.deleted=true;g.updated=Date.now();local();push(g);past()}};
+$('bCopy').onclick=async()=>{close();const s=calc(cur),t='Wingspan, '+day(cur.created)+'\n'+cur.players.map((p,i)=>({n:p.name,t:s.total[i],w:s.win.includes(i)})).sort((a,b)=>b.t-a.t||b.w-a.w).map((x,i)=>`${i+1}. ${x.n}: ${x.t}`).join('\n');
+  try{await navigator.clipboard.writeText(t);$('bCopy').textContent='Copied'}catch{$('bCopy').textContent='Copying is blocked here'}setTimeout(()=>$('bCopy').textContent='Copy result',2000)};
+
+/* ---------- scenery ---------- */
+// feathers are leaf shapes fanned along the wing bone; the left wing mirrors the right
+{const f=(x,y,deg,len,w,c,tip)=>{const q=(a,b)=>`${(a*len).toFixed(1)} ${(b*w).toFixed(1)}`;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(1)})"><path fill="var(--${c})" stroke="#0003" stroke-width="1" d="M0 0C${q(.2,-1)} ${q(.8,-1.1)} ${q(1,0)}C${q(.86,.9)} ${q(.3,1)} 0 0z"/>${tip?`<path fill="var(--a2)" d="M${q(.62,-.86)}C${q(.8,-.9)} ${q(.93,-.5)} ${q(1,0)}C${q(.92,.5)} ${q(.8,.7)} ${q(.66,.76)}C${q(.74,.3)} ${q(.72,-.3)} ${q(.62,-.86)}z"/>`:''}<path d="M${q(.06,0)}L${q(.94,0)}" stroke="#fff" stroke-opacity=".3" stroke-width="1.200"/></g>`};
+const fan=(n,g)=>Array.from({length:n},(_,i)=>g(i/(n-1))).join(''),mix=(a,b,t)=>a+(b-a)*t;
+// bone: shoulder (10,-22), wrist (128,-62), hand (172,-58)
+const arm=t=>[mix(12,128,t),mix(-20,-62,Math.sin(t*1.57))];
+const wingR=fan(11,t=>f(...arm(t),mix(96,72,t),mix(84,112,t),13,'b'))
+ +fan(10,t=>f(mix(126,170,t),mix(-60,-60,t),mix(70,-9,t),mix(116,128,Math.sin(t*2.4)),mix(13,10,t),'a',1))
+ +fan(12,t=>f(...arm(t),mix(98,66,t),mix(50,60,t),11,'c'))
+ +fan(8,t=>f(mix(122,168,t),-60,mix(64,2,t),mix(60,54,t),9,'b'))
+ +fan(12,t=>f(...arm(t),mix(100,52,t),mix(28,32,t),9,'e'))
+ +'<path fill="var(--e)" d="M4-30C50-34 90-66 128-72c20-3 38 2 52 12-16 4-34 6-52 8C94-46 60-14 8-4z"/><path d="M20-27C60-34 92-62 130-67" stroke="#fff" stroke-opacity=".28" stroke-width="3" fill="none" stroke-linecap="round"/>';
+$('bird').innerHTML=fan(7,t=>f(mix(-6,6,t),42,mix(116,64,t),mix(86,86,t)+Math.sin(t*3.14)*8,10,'a',1))+f(-3,34,97,54,9,'c')+f(3,34,83,54,9,'c')
+ +`<g>${wingR}</g><g transform="scale(-1 1)">${wingR}</g>`
+ +'<path fill="var(--e)" d="M0-78c15 0 21 14 20 28 8 18 9 46 2 68-5 18-13 36-22 46-9-10-17-28-22-46-7-22-6-50 2-68-1-14 5-28 20-28z"/><path fill="var(--c)" d="M0-28c10 0 16 8 16 22 0 24-7 44-16 58-9-14-16-34-16-58 0-14 6-22 16-22z" opacity=".55"/>'
+ +'<path fill="var(--f)" d="M-19-50c6 9 12 12 19 12s13-3 19-12c2 10-4 22-19 22s-21-12-19-22z"/><path fill="var(--g)" d="M-6-76C-4-92-2-104 0-114c2 10 4 22 6 38-4 3-8 3-12 0z"/><path d="M0-108v30" stroke="#0004" stroke-width="1.200"/><g fill="#0b1a20"><circle cx="-11.500" cy="-64" r="3.400"/><circle cx="11.500" cy="-64" r="3.400"/></g><g fill="#fff"><circle cx="-12.500" cy="-65.200" r="1.100"/><circle cx="10.500" cy="-65.200" r="1.100"/></g>'}
+$('hero').innerHTML=bird();
+
+/* ---------- start ---------- */
+function start(d){let s=d&&d.draft?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(LS))}catch{}
+  if(s){for(const g of Object.values(s.games||{}).map(upgrade))if(okGame(g))games[g.id]=g;if(okGame(upgrade(s.draft)))cur=s.draft;if(cur&&games[cur.id])games[cur.id]=cur}
+  cur=cur||fresh(['Player 1','Player 2']);draw();
+  if(window.claude?.use)connect();else say('Saved on this device')}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({games,draft:cur}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+<script>
+// Keeps a copy of the app on the phone so it opens offline, and swaps in a new version when one is published.
+// Every change to a game is already saved, so reloading is safe. It never happens in the middle of typing.
+if('serviceWorker' in navigator){
+  const sw=navigator.serviceWorker;let controlled=!!sw.controller,ready=false,used=false;
+  const busy=()=>!document.getElementById('pad').hidden||!!document.querySelector('dialog[open]');
+  const swap=()=>{if(ready&&!document.hidden&&!busy())location.reload()};
+  for(const t of['pointerdown','keydown'])addEventListener(t,()=>used=true,{once:true,capture:true});
+  // the first copy ever saved is the version already on screen, so only later ones need a reload
+  sw.addEventListener('controllerchange',()=>{if(!controlled)return controlled=true;ready=true;if(!used)swap()});
+  sw.register('service-worker.js',{updateViaCache:'none'}).then(reg=>{
+    const look=()=>reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden){swap();look()}});
+    addEventListener('online',look)}).catch(()=>{});
+  navigator.storage?.persist?.().catch(()=>{});
+}
+</script>
+</body>
+</html>
